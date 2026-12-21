@@ -150,6 +150,8 @@ test("/api/health reports DB ok without secrets", async ({ request }) => {
   const res = await request.get("/api/health");
   expect(res.status()).toBe(200);
   const body = await res.json();
-  expect(body.checks).toEqual({ config: "ok", database: "ok" });
+  expect(body).toEqual({ ok: true });
+  expect((await request.get("/api/health?view=details")).status()).toBe(401);
+  expect((await request.get("/api/health?view=other")).status()).toBe(400);
   expect(JSON.stringify(body)).not.toMatch(/secret|password|postgres:\/\//i);
 });
