@@ -207,3 +207,23 @@ of the first commit._ Open-source libraries are credited below.
 ## Future work (not implemented)
 
 Real SMS OTP, identity verification, live payments and payouts, push notifications, admin tools.
+
+## CSC 337 Assignment 4 – health diagnostics
+
+The public health check now returns only `{ "ok": true }` or `{ "ok": false }` and HTTP 200 or 503. Set a random, server-only `HEALTH_READ_TOKEN` of at least 32 characters to enable operational detail. Leave it unset to keep that view closed. Rotate it when monitoring access changes. The credential grants read access to the report only and is independent of user sessions.
+
+With a local migrated database and a running app, use the following checks. The first request should return 400, the second 401. With a matching token set in both environments, the sixth detailed check within one fixed minute returns 429. The counter is shared by monitoring clients. A minute boundary resets it. Anonymous requests do not consume the authorized quota.
+
+```sh
+curl -i 'http://localhost:3000/api/health?view=other'
+curl -i 'http://localhost:3000/api/health?view=details'
+for i in 1 2 3 4 5 6; do
+  curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $HEALTH_READ_TOKEN" 'http://localhost:3000/api/health?view=details'
+done
+npm test -- --project unit
+npm audit
+```
+
+The audit fell from 12 package entries to four moderate entries along the drizzle-kit / esbuild loader chain. The proposed forced change downgrades the migration tool to 0.18.1. Keep that tool out of public server use and verify migration compatibility before changing it. The assignment deployment uses an isolated Vercel project without the marketplace database or provider credentials. Public diagnostics fail closed there. Local tests use a separate PostgreSQL database.
+
+OpenAI Codex assisted with the Assignment 4 changes, tests and documentation.
